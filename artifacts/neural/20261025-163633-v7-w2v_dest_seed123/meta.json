@@ -1,0 +1,186 @@
+{
+  "model": "neural",
+  "config": {
+    "model": "neural",
+    "version": null,
+    "data": "configs/data_moderacao_v7.yaml",
+    "version_suffix": "v7-w2v_dest_seed123",
+    "tokenizer": {
+      "vocab_size": 60000,
+      "min_freq": 2,
+      "max_len": 128
+    },
+    "params": {
+      "embed_dim": 200,
+      "hidden_dim": 192,
+      "num_layers": 1,
+      "dropout": 0.3,
+      "embeddings": "artifacts/embeddings/w2v_v7_200.txt"
+    },
+    "train": {
+      "device": "cuda",
+      "epochs": 12,
+      "batch_size": 64,
+      "lr": 0.002,
+      "weight_decay": 0.0001,
+      "patience": 3,
+      "category_loss_weight": 0.5,
+      "amp": false,
+      "num_workers": 0,
+      "seed": 123,
+      "val_ignorar_fontes": [
+        "toxsyn"
+      ]
+    },
+    "distill": {
+      "soft_labels": "data/destilacao/professor_v7.parquet",
+      "unlabeled": "data/destilacao/tweets_professor_v7.parquet",
+      "max_unlabeled": 100000,
+      "alpha": 0.5,
+      "temperature": 2.0
+    }
+  },
+  "label_names": [
+    "NAO_OFENSIVO",
+    "OFENSIVO",
+    "DISCURSO_ODIO",
+    "SENSIVEL"
+  ],
+  "category_names": [
+    "insulto",
+    "obsceno",
+    "racismo",
+    "lgbtfobia",
+    "misoginia",
+    "xenofobia",
+    "intolerancia_religiosa",
+    "capacitismo",
+    "etarismo",
+    "gordofobia",
+    "aparencia",
+    "politico",
+    "ideologia"
+  ],
+  "version": "20261025-163633-v7-w2v_dest_seed123",
+  "created_at": "2026-10-25T16:45:14",
+  "train_seconds": 516.9,
+  "fit": {
+    "params": 12466961,
+    "best_val_f1": 0.7068,
+    "best_epoch": 4,
+    "history": [
+      {
+        "epoch": 1,
+        "lr": 0.001966,
+        "loss_batches": 0.7251,
+        "train_loss": 0.3293,
+        "train_f1": 0.874,
+        "val_loss": 0.7409,
+        "val_f1": 0.6685,
+        "val_f1_ofensivo": 0.823
+      },
+      {
+        "epoch": 2,
+        "lr": 0.001866,
+        "loss_batches": 0.4081,
+        "train_loss": 0.2062,
+        "train_f1": 0.9248,
+        "val_loss": 0.7605,
+        "val_f1": 0.6963,
+        "val_f1_ofensivo": 0.8072
+      },
+      {
+        "epoch": 3,
+        "lr": 0.001707,
+        "loss_batches": 0.2824,
+        "train_loss": 0.1246,
+        "train_f1": 0.9594,
+        "val_loss": 0.7118,
+        "val_f1": 0.6942,
+        "val_f1_ofensivo": 0.8314
+      },
+      {
+        "epoch": 4,
+        "lr": 0.0015,
+        "loss_batches": 0.2119,
+        "train_loss": 0.0857,
+        "train_f1": 0.9758,
+        "val_loss": 0.7547,
+        "val_f1": 0.7068,
+        "val_f1_ofensivo": 0.8217
+      },
+      {
+        "epoch": 5,
+        "lr": 0.001259,
+        "loss_batches": 0.1659,
+        "train_loss": 0.0643,
+        "train_f1": 0.9865,
+        "val_loss": 0.762,
+        "val_f1": 0.6956,
+        "val_f1_ofensivo": 0.8248
+      },
+      {
+        "epoch": 6,
+        "lr": 0.001,
+        "loss_batches": 0.1402,
+        "train_loss": 0.0529,
+        "train_f1": 0.9858,
+        "val_loss": 0.7677,
+        "val_f1": 0.7027,
+        "val_f1_ofensivo": 0.8374
+      },
+      {
+        "epoch": 7,
+        "lr": 0.000741,
+        "loss_batches": 0.1196,
+        "train_loss": 0.0456,
+        "train_f1": 0.9891,
+        "val_loss": 0.7739,
+        "val_f1": 0.701,
+        "val_f1_ofensivo": 0.8237
+      }
+    ],
+    "device": "cuda"
+  },
+  "suggested_threshold": 0.164,
+  "data_config": "configs/data_moderacao_v7.yaml",
+  "test_metrics": {
+    "labels": {
+      "macro_f1": 0.6526,
+      "accuracy": 0.8256
+    },
+    "labels_sem_sinteticos": {
+      "macro_f1": 0.4854,
+      "accuracy": 0.7476
+    },
+    "offensive": {
+      "roc_auc": 0.9332,
+      "at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.8663,
+        "precision": 0.816,
+        "recall": 0.8036,
+        "f1": 0.8098,
+        "confusion": {
+          "tn": 5187,
+          "fp": 572,
+          "fn": 620,
+          "tp": 2537
+        }
+      },
+      "at_tuned": {
+        "threshold": 0.164,
+        "accuracy": 0.8463,
+        "precision": 0.7373,
+        "recall": 0.8793,
+        "f1": 0.8021,
+        "confusion": {
+          "tn": 4770,
+          "fp": 989,
+          "fn": 381,
+          "tp": 2776
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "model": "neural",
+  "config": {
+    "model": "neural",
+    "version": null,
+    "data": "configs/data_moderacao_v6g.yaml",
+    "version_suffix": "v6x-w2v_g_oof",
+    "tokenizer": {
+      "vocab_size": 60000,
+      "min_freq": 2,
+      "max_len": 128
+    },
+    "params": {
+      "embed_dim": 200,
+      "hidden_dim": 192,
+      "num_layers": 1,
+      "dropout": 0.3,
+      "embeddings": "artifacts/embeddings/w2v_v6_200.txt"
+    },
+    "train": {
+      "device": "cuda",
+      "epochs": 12,
+      "batch_size": 64,
+      "lr": 0.002,
+      "weight_decay": 0.0001,
+      "patience": 3,
+      "category_loss_weight": 0.5,
+      "amp": false,
+      "num_workers": 0,
+      "seed": 42,
+      "val_ignorar_fontes": [
+        "toxsyn"
+      ]
+    },
+    "distill": {
+      "soft_labels": "data/destilacao/professor_v6g_oof.parquet",
+      "unlabeled": "data/destilacao/tweets_professor_v6.parquet",
+      "max_unlabeled": 60000,
+      "alpha": 0.5,
+      "temperature": 2.0
+    }
+  },
+  "label_names": [
+    "NAO_OFENSIVO",
+    "OFENSIVO",
+    "DISCURSO_ODIO",
+    "SENSIVEL"
+  ],
+  "category_names": [
+    "insulto",
+    "obsceno",
+    "racismo",
+    "lgbtfobia",
+    "misoginia",
+    "xenofobia",
+    "intolerancia_religiosa",
+    "capacitismo",
+    "etarismo",
+    "gordofobia",
+    "aparencia",
+    "politico",
+    "ideologia"
+  ],
+  "version": "20261025-143022-v6x-w2v_g_oof",
+  "created_at": "2026-10-25T14:38:31",
+  "train_seconds": 484.9,
+  "fit": {
+    "params": 12466961,
+    "best_val_f1": 0.762,
+    "best_epoch": 6,
+    "history": [
+      {
+        "epoch": 1,
+        "lr": 0.001966,
+        "loss_batches": 0.7255,
+        "train_loss": 0.3206,
+        "train_f1": 0.8656,
+        "val_loss": 0.6792,
+        "val_f1": 0.6865,
+        "val_f1_ofensivo": 0.8345
+      },
+      {
+        "epoch": 2,
+        "lr": 0.001866,
+        "loss_batches": 0.4292,
+        "train_loss": 0.2073,
+        "train_f1": 0.915,
+        "val_loss": 0.6483,
+        "val_f1": 0.7303,
+        "val_f1_ofensivo": 0.8462
+      },
+      {
+        "epoch": 3,
+        "lr": 0.001707,
+        "loss_batches": 0.3205,
+        "train_loss": 0.1787,
+        "train_f1": 0.9262,
+        "val_loss": 0.6603,
+        "val_f1": 0.7379,
+        "val_f1_ofensivo": 0.8491
+      },
+      {
+        "epoch": 4,
+        "lr": 0.0015,
+        "loss_batches": 0.263,
+        "train_loss": 0.1326,
+        "train_f1": 0.9516,
+        "val_loss": 0.7092,
+        "val_f1": 0.7244,
+        "val_f1_ofensivo": 0.8335
+      },
+      {
+        "epoch": 5,
+        "lr": 0.001259,
+        "loss_batches": 0.225,
+        "train_loss": 0.1214,
+        "train_f1": 0.9544,
+        "val_loss": 0.6726,
+        "val_f1": 0.7334,
+        "val_f1_ofensivo": 0.8537
+      },
+      {
+        "epoch": 6,
+        "lr": 0.001,
+        "loss_batches": 0.1982,
+        "train_loss": 0.0962,
+        "train_f1": 0.9694,
+        "val_loss": 0.6946,
+        "val_f1": 0.762,
+        "val_f1_ofensivo": 0.8515
+      },
+      {
+        "epoch": 7,
+        "lr": 0.000741,
+        "loss_batches": 0.1781,
+        "train_loss": 0.0865,
+        "train_f1": 0.9786,
+        "val_loss": 0.6996,
+        "val_f1": 0.7525,
+        "val_f1_ofensivo": 0.8391
+      },
+      {
+        "epoch": 8,
+        "lr": 0.0005,
+        "loss_batches": 0.1636,
+        "train_loss": 0.0853,
+        "train_f1": 0.973,
+        "val_loss": 0.6824,
+        "val_f1": 0.7575,
+        "val_f1_ofensivo": 0.8498
+      },
+      {
+        "epoch": 9,
+        "lr": 0.000293,
+        "loss_batches": 0.1516,
+        "train_loss": 0.0803,
+        "train_f1": 0.9791,
+        "val_loss": 0.686,
+        "val_f1": 0.7555,
+        "val_f1_ofensivo": 0.8507
+      }
+    ],
+    "device": "cuda"
+  },
+  "suggested_threshold": 0.172,
+  "data_config": "configs/data_moderacao_v6g.yaml",
+  "test_metrics": {
+    "labels": {
+      "macro_f1": 0.6559,
+      "accuracy": 0.8205
+    },
+    "labels_sem_sinteticos": {
+      "macro_f1": 0.4843,
+      "accuracy": 0.7386
+    },
+    "offensive": {
+      "roc_auc": 0.934,
+      "at_0.5": {
+        "threshold": 0.5,
+        "accuracy": 0.8613,
+        "precision": 0.7864,
+        "recall": 0.835,
+        "f1": 0.81,
+        "confusion": {
+          "tn": 5043,
+          "fp": 716,
+          "fn": 521,
+          "tp": 2636
+        }
+      },
+      "at_tuned": {
+        "threshold": 0.172,
+        "accuracy": 0.8318,
+        "precision": 0.7051,
+        "recall": 0.9021,
+        "f1": 0.7916,
+        "confusion": {
+          "tn": 4568,
+          "fp": 1191,
+          "fn": 309,
+          "tp": 2848
+        }
+      }
+    }
+  }
+}

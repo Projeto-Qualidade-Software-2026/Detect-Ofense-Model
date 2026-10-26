@@ -1,0 +1,27 @@
+# EXPERIMENTO — transformer treinado SÓ com os dados rotulados (sem pré-treino MLM).
+# Serve de comparação: rode este, depois o pré-treino, depois configs/transformer.yaml.
+# A diferença entre os dois mostra quanto o aprendizado AUTOSSUPERVISIONADO ajudou.
+model: transformer
+version: null
+data: configs/data_moderacao.yaml   # 4 rótulos (legado binário: configs/data.yaml)
+
+tokenizer: { vocab_size: 16000, min_frequency: 2, max_len: 128 }
+
+params: { d_model: 256, n_heads: 4, n_layers: 4, d_ff: 1024, dropout: 0.1 }
+
+pretrain:
+  output: artifacts/transformer/_pretrained
+
+train:
+  device: auto
+  epochs: 15
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  patience: 4
+  category_loss_weight: 0.5
+  amp: false
+  num_workers: 0
+  seed: 42
+  init_from_pretrained: false

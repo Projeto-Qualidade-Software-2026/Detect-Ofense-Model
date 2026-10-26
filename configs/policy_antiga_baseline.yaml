@@ -1,0 +1,42 @@
+# (25/out) Antiga politica PADRAO, do baseline, com review humano. Substituida por configs/policy.yaml (ensemble, so approved/blocked).
+# Camada de decisão: transforma as probabilidades do modelo em um status para o PHP.
+# Ajuste os limiares olhando o relatório de avaliação (reports/), não no chute.
+# Mudou algo aqui? Não precisa retreinar: POST /v1/admin/reload-policy ou reinicie a API.
+#
+# status possíveis:
+#   approved -> pode publicar
+#   review   -> manda para moderação humana
+#   blocked  -> não publica
+# O status final é o MAIS GRAVE entre todas as regras que dispararem.
+
+# offensive = P(tem algum problema) = 1 - P(NAO_OFENSIVO). Rede de segurança geral:
+# texto que o modelo acha "problemático mas não sabe qual" vai para revisão.
+offensive:
+  review_at: 0.50
+
+# Uma regra por rótulo (probabilidade daquele rótulo, de 0 a 1).
+# Limiares escolhidos na VALIDAÇÃO com o baseline (out/2026):
+#   limpo bloqueado ~1% | problemático aprovado ~11% | ~23% dos textos limpos vão para revisão.
+# Bloquear pela categoria dobrava o bloqueio injusto (~5%), por isso categoria só revisa.
+# Quer menos revisão humana? Suba os review_at (mais coisa escapa). Tabela em docs/GUIA_TREINO.md.
+labels:
+  DISCURSO_ODIO: { review_at: 0.30, block_at: 0.70 }   # o mais grave: limiares mais baixos
+  OFENSIVO:      { review_at: 0.45, block_at: 0.90 }
+  # SENSIVEL (morte, sangue, violência, conteúdo sexual, autolesão) não é ataque a ninguém:
+  # não bloqueia, só manda para revisão (aviso de conteúdo, encaminhar ajuda em autolesão...).
+  # ATENÇÃO: com ~24 exemplos o modelo ainda erra muito nesta classe (ver RELATORIO.md).
+  SENSIVEL:      { review_at: 0.40 }
+
+# Categorias (auxiliares): só mandam para revisão — pegam ódio que o rótulo deixou passar.
+# Ausente aqui = só informativa (volta na resposta da API, mas não muda o status).
+categories:
+  racismo:                { review_at: 0.60 }
+  lgbtfobia:              { review_at: 0.60 }
+  misoginia:              { review_at: 0.60 }
+  xenofobia:              { review_at: 0.60 }
+  intolerancia_religiosa: { review_at: 0.60 }
+  capacitismo:            { review_at: 0.60 }
+  obsceno:                { review_at: 0.60 }   # palavrão sozinho só vai pra revisão
+
+# Texto vazio ou só com espaços
+empty_text_status: approved

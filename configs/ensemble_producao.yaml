@@ -1,0 +1,11 @@
+# Ensemble de PRODUCAO (decisao do Pedro, 25/out/2026): media das probabilidades de 3 neurais proprios.
+# Regua limpa nova (1.753 textos): ensemble 0,671 | melhor modelo sozinho 0,654 | ensemble dos 13 = 0,664.
+# Por classe (NAO/OFE/ODIO/SENS): 0,75 / 0,72 / 0,52 / 0,70 (nenhuma piora vs o melhor sozinho).
+# Latencia: ~0,9 ms por modelo no CPU => ~3 ms por mensagem. Memoria: ~50 MB por modelo (~150 MB no total).
+# AINDA NAO ligado na API (src/detect_ofense/api + inference/predictor.py carregam 1 modelo so).
+# Fallback: usar so o primeiro da lista (v7 seed123, 0,654).
+metodo: media_das_probabilidades   # p = mean(p_modelo_i); rotulo = argmax(p)
+modelos:
+  - artifacts/neural/20261025-163633-v7-w2v_dest_seed123    # v7 + professor v7           (0,654 sozinho)
+  - artifacts/neural/20261025-143022-v6x-w2v_g_oof          # v6g + professor fora-da-dobra (0,653 sozinho)
+  - artifacts/neural/20261025-101602-v6x-w2v_seed123        # v6 + word2vec               (0,632 sozinho)

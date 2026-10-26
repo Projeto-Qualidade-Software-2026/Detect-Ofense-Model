@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Dados e modelos (pesados / com licença própria — não versionar)
+# data/ inteira fica de fora: datasets de terceiros (licenças próprias) e revisões feitas à mão.
+data/*
+!data/**/.gitkeep
+# Modelos: só os 3 do ensemble de PRODUÇÃO (configs/ensemble_producao.yaml, ~150 MB) vão para o git;
+# são eles que a imagem Docker leva. Os demais ficam só no PC de treino.
+artifacts/*
+!artifacts/.gitkeep
+!artifacts/neural/
+artifacts/neural/*
+!artifacts/neural/20261025-163633-v7-w2v_dest_seed123/
+!artifacts/neural/20261025-143022-v6x-w2v_g_oof/
+!artifacts/neural/20261025-101602-v6x-w2v_seed123/
+reports/*
+!reports/.gitkeep
+
+# Ambiente
+.env
+.idea/
+.vscode/
+
+# Logs dos treinos
+logs/
+
+# Dataset de moderação gerado (recriar com scripts/build_moderacao.py)
+data/moderacao/*.csv
+
+# Pacotes e cópias de trabalho
+*.tgz
+*.zip
+.pytest_cache/

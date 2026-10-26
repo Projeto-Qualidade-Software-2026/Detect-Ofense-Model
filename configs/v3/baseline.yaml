@@ -1,0 +1,16 @@
+# v3 — dataset v3: v2 + correção de ruído (3.024 textos, só treino/val) + ~900 sintéticos/revisados (SENSIVEL e casos de fronteira).
+# Nível 1 — TF-IDF + Regressão Logística (treina em segundos na CPU)
+model: baseline
+version: null            # null = gera pela data/hora
+data: configs/data_moderacao_v3.yaml
+version_suffix: v3
+
+params:
+  word_ngrams: [1, 2]
+  char_ngrams: [2, 5]     # n-gramas de caracteres pegam palavrões disfarçados ("p0rr4", "vtnc")
+  max_features_word: 50000
+  max_features_char: 100000
+  min_df: 2
+  C: 0.5                 # escolhido pelo scripts/sweep_baseline.py (4.0 decorava o treino)
+  class_weight: sqrt      # sqrt | balanced | none — peso das classes raras (ver models/base.py)
+  class_weight_cap: 10

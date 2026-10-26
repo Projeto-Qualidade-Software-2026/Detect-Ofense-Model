@@ -1,0 +1,86 @@
+# Fila da noite — usada por fila_noite.ps1. Uma tarefa por linha:
+#   <config ou "pretrain">  [cuda|cpu]  [epocas]
+# Linhas com # são ignoradas. O que já rodou (OK ou ERRO) é pulado (ver logs\fila_status.txt).
+# O Claude pode editar este arquivo durante a noite: a fila relê antes de cada tarefa.
+#
+# Tudo aqui usa o dataset de 4 rótulos (configs/data_moderacao.yaml, ~72 mil textos de treino).
+
+# 1) régua: baseline (CPU, ~3 min) e neural oficial (GPU)
+# [já rodado / substituído pelo v4] configs/baseline.yaml cpu
+# [já rodado / substituído pelo v4] configs/neural.yaml cuda
+
+# 2) resposta ao overfitting que o neural teve no dataset antigo
+# [já rodado / substituído pelo v4] configs/experiments/neural_regularizada.yaml cuda
+
+# 3) quanto o autossupervisionado ajuda: sem pré-treino x com pré-treino
+# [já rodado / substituído pelo v4] configs/experiments/transformer_sem_pretreino.yaml cuda
+# [já rodado / substituído pelo v4] pretrain cuda
+# [já rodado / substituído pelo v4] configs/transformer.yaml cuda
+
+# 4) DATASET v2 (adicionado pelo Claude na madrugada de 22->23/out): regra do Pedro
+#    "palavrão sem alvo = NAO_OFENSIVO" aplicada em 4.394 textos + revisão das 700 frases.
+#    O transformer v2 reaproveita o pré-treino do passo 3 (mesmos textos; o MLM não usa rótulo).
+# [já rodado / substituído pelo v4] configs/v2/baseline.yaml cpu
+# [já rodado / substituído pelo v4] configs/v2/neural.yaml cuda
+# [já rodado / substituído pelo v4] configs/v2/neural_regularizada.yaml cuda
+# [já rodado / substituído pelo v4] configs/v2/transformer.yaml cuda
+
+# 5) DATASET v3 (Claude, 23/out): correção de ruído + mais dados.
+#    v3  = v2 + 3.024 rótulos corrigidos (só treino/val; teste igual ao v2) + ~900 sintéticos/revisados
+#    v3p = v3 + 210 mil tweets reais pseudo-rotulados NAO_OFENSIVO (total ~300 mil)
+#    Pré-treino novo em 760 mil tweets sem rótulo (data\corpus\tweets_pt.txt), salvo à parte.
+#    No fim, scripts\avalia_limpo.py mede todos na amostra do teste relida às cegas.
+# [já rodado / substituído pelo v4] configs/v3/baseline.yaml cpu
+# [já rodado / substituído pelo v4] configs/v3/baseline_p.yaml cpu
+# [já rodado / substituído pelo v4] pretrain:configs/v3/transformer.yaml cuda
+# [já rodado / substituído pelo v4] configs/v3/neural.yaml cuda
+# [já rodado / substituído pelo v4] configs/v3/transformer.yaml cuda
+# [já rodado / substituído pelo v4] configs/v3/neural_p.yaml cuda
+# [já rodado / substituído pelo v4] configs/v3/transformer_p.yaml cuda
+
+
+# 6) DATASET v4 (Claude, 23/out): +6.256 textos revisados à mão (OfensaBR-10k e 55chan/LaCAfe)
+#    e treino balanceado 50% NAO_OFENSIVO / 50% OFENSIVO+ODIO+SENSIVEL (val/teste intocados).
+#    Peso de classe sqrt com teto 5. O pré-treino em 760 mil tweets roda primeiro (o transformer v4 usa).
+# [já rodado] configs/v4/baseline.yaml cpu
+# [já rodado] pretrain:configs/v4/transformer.yaml cuda
+# [já rodado] configs/v4/neural.yaml cuda
+# [já rodado] configs/v4/transformer.yaml cuda
+
+# 7) DATASET v5 + PROFESSOR BERTimbau (Claude, 23/out tarde)
+#    v5 = ódio do treino relido à mão (3.395) + validação limpa (escolhe a melhor época pela regra do projeto)
+#         + ToxSyn limitado a 3.000 por rótulo + treino 50/50. Régua limpa nova: 1.753 textos (127 ódio, 154 sensível).
+#    ANTES: pip install transformers   (o professor baixa o BERTimbau, ~430 MB, na primeira vez)
+#    O professor (BERTimbau) NÃO vai para produção: só ensina o nosso modelo (destilação).
+configs/v5/baseline.yaml cpu
+configs/v5/neural.yaml cuda
+configs/v5/transformer.yaml cuda
+professor:configs/v5/professor.yaml cuda
+configs/v5/neural_destilado.yaml cuda
+configs/v5/transformer_destilado.yaml cuda
+
+# 8) DATASET v6 (Claude, 23/out 15h): regras novas do Pedro
+#    - genitália / ato sexual citado = SENSIVEL (mesmo em piada ou pergunta); palavrão "tomar no cu" continua OFENSIVO
+#    - xenofobia indireta ("fico triste que o nordestino está feliz") = OFENSIVO
+#    O professor é treinado de novo porque o v5 aprendeu a regra antiga.
+configs/v6/baseline.yaml cpu
+configs/v6/neural.yaml cuda
+configs/v6/transformer.yaml cuda
+professor:configs/v6/professor.yaml cuda
+configs/v6/neural_destilado.yaml cuda
+configs/v6/transformer_destilado.yaml cuda
+
+# v7 (25/out, plano "1 e 2" do Pedro): treino só com textos revisados; o TEXTO das fontes cruas é reaproveitado
+#   (1) word2vec com tweets + textos crus (CPU, ~10 min)  (2) professor v7 (só revisados) rotula os 36 mil crus + 60 mil tweets
+#   e o aluno neural aprende com o rótulo do professor (3 sementes). Rodar DEPOIS do fora-da-dobra do Claude do terminal.
+w2v:configs/data_moderacao_v7.yaml cpu
+professor:configs/v7/professor.yaml cuda
+configs/v7/neural_w2v_dest.yaml cuda
+configs/v7/neural_w2v_dest_seed7.yaml cuda
+configs/v7/neural_w2v_dest_seed123.yaml cuda
+
+# v8 (25/out 19h30, Pedro): retreino dos 3 neurais do ensemble com os exemplos da rede universitária (data/extra/campus_regras_v8.csv).
+# Depois de rodar: python scripts/monta_ensemble_v8.py ; avalia_limpo (ensemble:configs/ensemble_v8.yaml) ; avalia_campus (configs/ensemble_v8.yaml)
+configs/v8/a.yaml cuda
+configs/v8/b.yaml cuda
+configs/v8/c.yaml cuda

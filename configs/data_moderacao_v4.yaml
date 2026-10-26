@@ -1,0 +1,32 @@
+# Dataset v4 — v3 + OfensaBR-10k e 55chan (LaCAfe) revisados à mão + treino balanceado 50% NAO / 50% positivos.
+# (data/reclassificacao: palavrão sem alvo = NAO_OFENSIVO). Gerado por:
+#   python scripts/build_moderacao.py --offline --out data/moderacao_v4 --reclassificacao data/reclassificacao --correcoes data/correcoes --extra data/extra --balancear 0.5
+# Ver data/moderacao/RELATORIO.md para fontes, licenças e decisões de mapeamento.
+format: moderacao
+dir: data/moderacao_v4
+
+# A ORDEM importa: o índice 0 tem que ser o "limpo".
+labels: [NAO_OFENSIVO, OFENSIVO, DISCURSO_ODIO, SENSIVEL]
+
+# Categorias que o modelo aprende (cabeça multi-rótulo, auxiliar ao rótulo principal).
+# Só entram as que têm exemplos suficientes (>= ~200); as outras ficam só no CSV.
+categories:
+  - insulto
+  - obsceno
+  - racismo
+  - lgbtfobia
+  - misoginia
+  - xenofobia
+  - intolerancia_religiosa
+  - capacitismo
+  - etarismo
+  - gordofobia
+  - aparencia
+  - politico
+  - ideologia
+
+# Nomes diferentes nas fontes para a mesma categoria
+category_aliases:
+  racismo_indigenas: racismo
+  homofobia: lgbtfobia
+  transfobia: lgbtfobia

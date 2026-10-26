@@ -1,0 +1,34 @@
+# LEGADO — esquema binário (HateBR + ToLD-Br). O padrão agora é configs/data_moderacao.yaml.
+# Para usar este: ponha `data: configs/data.yaml` no config do modelo.
+format: binario
+
+sources:
+  hatebr:
+    url: https://raw.githubusercontent.com/franciellevargas/HateBR/main/dataset/HateBR.csv
+    file: data/raw/HateBR.csv
+  toldbr:
+    url: https://raw.githubusercontent.com/JAugusto97/ToLD-Br/main/ToLD-BR.csv
+    file: data/raw/ToLD-BR.csv
+
+# Categorias de conteúdo sensível (vêm do ToLD-Br; o HateBR só tem ofensivo/não ofensivo).
+categories: [insult, obscene, homophobia, racism, misogyny, xenophobia]
+
+labels:
+  # No ToLD-Br cada categoria guarda quantos dos 3 anotadores marcaram (0 a 3).
+  # offensive = 1 se alguma categoria tiver >= offensive_min_votes votos.
+  # 2 = maioria dos anotadores (rótulo mais limpo). 1 = mais sensível, mais ruído.
+  offensive_min_votes: 2
+  # Para as categorias usamos 1 voto: racismo/xenofobia têm poucos exemplos com 2+ votos.
+  category_min_votes: 1
+  # Quais categorias contam como "ofensivo". Vazio = todas.
+  # Ex.: tirar "obscene" faz "pqp que frio" deixar de ser ofensivo (palavrão sem alvo).
+  # Teste feito: sem obsceno o AUC no ToLD-Br sobe (0,81 -> 0,86), mas o F1 cai (menos positivos).
+  # É decisão de PRODUTO: palavrão solto deve ou não ser moderado no seu sistema?
+  offensive_categories: []
+
+split:
+  val_size: 0.10
+  test_size: 0.10
+  seed: 42
+
+output_dir: data/processed

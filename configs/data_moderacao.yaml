@@ -1,0 +1,30 @@
+# Dataset de moderação PT-BR (4 rótulos) — gerado por scripts/build_moderacao.py
+# Ver data/moderacao/RELATORIO.md para fontes, licenças e decisões de mapeamento.
+format: moderacao
+dir: data/moderacao
+
+# A ORDEM importa: o índice 0 tem que ser o "limpo".
+labels: [NAO_OFENSIVO, OFENSIVO, DISCURSO_ODIO, SENSIVEL]
+
+# Categorias que o modelo aprende (cabeça multi-rótulo, auxiliar ao rótulo principal).
+# Só entram as que têm exemplos suficientes (>= ~200); as outras ficam só no CSV.
+categories:
+  - insulto
+  - obsceno
+  - racismo
+  - lgbtfobia
+  - misoginia
+  - xenofobia
+  - intolerancia_religiosa
+  - capacitismo
+  - etarismo
+  - gordofobia
+  - aparencia
+  - politico
+  - ideologia
+
+# Nomes diferentes nas fontes para a mesma categoria
+category_aliases:
+  racismo_indigenas: racismo
+  homofobia: lgbtfobia
+  transfobia: lgbtfobia

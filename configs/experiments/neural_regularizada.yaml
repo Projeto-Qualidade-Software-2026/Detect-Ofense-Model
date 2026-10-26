@@ -1,0 +1,29 @@
+# EXPERIMENTO — resposta ao overfitting do neural oficial
+# Diagnóstico do neural.yaml: treino chegou a F1 0,95 e validação parou em 0,67 na época 4,
+# com a loss de validação subindo desde a época 3. Aqui apertamos a regularização:
+model: neural
+version: null
+data: configs/data_moderacao.yaml   # 4 rótulos (legado binário: configs/data.yaml)
+
+tokenizer:
+  vocab_size: 30000
+  min_freq: 3           # (oficial: 2) palavras raríssimas viram [UNK] — menos coisa para decorar
+  max_len: 128
+
+params:
+  embed_dim: 200
+  hidden_dim: 128       # (oficial: 192) um pouco menos de capacidade
+  num_layers: 1
+  dropout: 0.5          # (oficial: 0.3)
+
+train:
+  device: auto
+  epochs: 15
+  batch_size: 64
+  lr: 0.001             # (oficial: 0.002) passos menores
+  weight_decay: 0.01    # (oficial: 0.0001) puxa os pesos para perto de zero
+  patience: 4
+  category_loss_weight: 0.5
+  amp: false
+  num_workers: 0
+  seed: 42

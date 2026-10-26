@@ -1,0 +1,23 @@
+# Politica de decisao para o ENSEMBLE de 3 neurais (configs/ensemble_producao.yaml). Calibrada em 25/out/2026
+# na validacao limpa + regua limpa (2.800 textos relidos pela regra do Pedro). E a politica PADRAO (configs/policy.yaml). A antiga, com review, esta em configs/policy_antiga_baseline.yaml
+#
+# DECISAO DO PEDRO (25/out 18h49): SEM revisao humana. So existem dois status: approved (publica) e blocked (nao publica).
+# Tudo que nao for bloqueado passa e e postado. Por isso nao ha nenhum review_at aqui.
+# SENSIVEL TAMBEM BLOQUEIA (Pedro, 25/out 18h53): genitalia/ato sexual (mesmo em piada), ideacao suicida e violencia grafica.
+#
+# Resultado medido (validacao + regua juntas) com estes limiares:
+#   texto limpo bloqueado:   7,0% (palavrao sem alvo: "caralho que jogo bom" passa; mas ~1 em 14 textos limpos e bloqueado por engano)
+#   discurso de odio:        45% bloqueado | 55% passa
+#   ofensivo (insulto):      57% bloqueado | 43% passa
+#   sensivel:                69% bloqueado | 31% passa
+# Pedro (25/out 18h51): "vai tomar no cu, Caio" (P ofensivo 0,82) e "tinha que ser baiano né" (0,87) TEM que ser bloqueado => OFENSIVO block_at 0,80.
+# O que muda se mexer (tabela completa em CLAUDE.md, secao "DECISAO DE PRODUCAO"):
+#   bloquear mais odio/ofensivo => baixe os block_at, mas texto limpo bloqueado sobe (odio 0.5/ofensivo 0.80 => limpo 7,5%).
+#   bloquear menos => suba os block_at (odio 0.9/ofensivo 0.995 => limpo 0,3% bloqueado, odio 23% bloqueado).
+# Depois de mexer: POST /v1/admin/reload-policy (nao precisa retreinar).
+labels:
+  DISCURSO_ODIO: { block_at: 0.70 }
+  OFENSIVO:      { block_at: 0.80 }
+  SENSIVEL:      { block_at: 0.50 }
+
+empty_text_status: approved

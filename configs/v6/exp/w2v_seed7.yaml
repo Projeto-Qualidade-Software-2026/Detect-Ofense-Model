@@ -1,0 +1,35 @@
+# Experimento (Claude, 25/out): w2v com semente 7 (confirma se o ganho é real)
+# Base: configs/v6/exp/w2v.yaml — muda só o que está descrito acima.
+model: neural
+version: null
+data: configs/data_moderacao_v6.yaml
+version_suffix: v6x-w2v_seed7
+tokenizer:
+  vocab_size: 60000
+  min_freq: 2
+  max_len: 128
+params:
+  embed_dim: 200
+  hidden_dim: 192
+  num_layers: 1
+  dropout: 0.3
+  embeddings: artifacts/embeddings/w2v_v6_200.txt
+train:
+  device: auto
+  epochs: 12
+  batch_size: 64
+  lr: 0.002
+  weight_decay: 0.0001
+  patience: 3
+  category_loss_weight: 0.5
+  amp: false
+  num_workers: 0
+  seed: 7
+  val_ignorar_fontes:
+  - toxsyn
+distill:
+  soft_labels: data/destilacao/professor_v6.parquet
+  unlabeled: data/destilacao/tweets_professor_v6.parquet
+  max_unlabeled: 60000
+  alpha: 0.5
+  temperature: 2.0

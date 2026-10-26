@@ -1,0 +1,24 @@
+# Só o necessário para SERVIR a API entra na imagem (ver Dockerfile).
+.git
+.github
+.venv
+.idea
+.pytest_cache
+__pycache__
+*.pyc
+data
+docs
+logs
+reports
+tests
+integration
+*.tgz
+*.ps1
+CLAUDE.md
+.env
+artifacts/*
+!artifacts/neural/
+artifacts/neural/*
+!artifacts/neural/20261025-163633-v7-w2v_dest_seed123
+!artifacts/neural/20261025-143022-v6x-w2v_g_oof
+!artifacts/neural/20261025-101602-v6x-w2v_seed123

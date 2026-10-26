@@ -1,0 +1,32 @@
+# Professor v7: BERTimbau treinado com o treino v7 (revisados + NAO/SENSIVEL cru das fontes, que batem ~90% com a regra
+# do Pedro). Depois rotula, pela regra (com a regra sensível aplicada por cima):
+#   - os 5,5 mil OFENSIVO crus das fontes (só 70% certos na régua; 24% eram palavrão sem alvo) -> crus_sem_rotulo.txt
+#   - 60 mil tweets do corpus
+# O aluno (configs/v7/neural_w2v_dest*.yaml) aprende o "jeito de escrever" desses textos com o rótulo do professor.
+#   python scripts/professor_bertimbau.py --config configs/v7/professor.yaml
+data: configs/data_moderacao_v7.yaml
+
+professor:
+  model_name: neuralmind/bert-base-portuguese-cased
+  device: auto
+  max_len: 128
+  batch_size: 16
+  grad_accum: 2
+  lr: 0.00002
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  epochs: 4
+  patience: 2
+  class_weight: sqrt
+  class_weight_cap: 5
+  amp: false
+  amp_inferencia: true
+  seed: 42
+  output: artifacts/professor/bertimbau_v7
+  soft_dir: data/destilacao
+  tag: v7
+  tweets: data/corpus/tweets_pt.txt
+  max_tweets: 60000
+  textos_extra:
+    - data/moderacao_v7/crus_sem_rotulo.txt
+  regra_sensivel: true

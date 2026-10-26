@@ -1,0 +1,6 @@
+# Ensemble v8 (retreinado com os exemplos da rede universitária). Mesma ideia do ensemble_producao.yaml: média das probabilidades.
+metodo: media_das_probabilidades
+modelos:
+  - artifacts/neural/20261025-192102-v8-a_dest_s123
+  - artifacts/neural/20261025-192717-v8-b_oof
+  - artifacts/neural/20261025-193331-v8-c_w2v_s123

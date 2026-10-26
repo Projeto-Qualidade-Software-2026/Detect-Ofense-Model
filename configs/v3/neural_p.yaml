@@ -1,0 +1,29 @@
+# v3p — dataset v3p: v3 + 210 mil tweets pseudo-rotulados NAO_OFENSIVO (total ~300 mil). Compara com v3 para ver se volume ajuda.
+# Nível 2 — Rede neural própria (Embedding + BiGRU), vocabulário próprio
+model: neural
+version: null
+data: configs/data_moderacao_v3p.yaml
+version_suffix: v3p
+
+tokenizer:
+  vocab_size: 30000
+  min_freq: 2
+  max_len: 128
+
+params:
+  embed_dim: 200
+  hidden_dim: 192
+  num_layers: 1
+  dropout: 0.3
+
+train:
+  device: auto            # auto | cpu | cuda
+  epochs: 12
+  batch_size: 64
+  lr: 0.002
+  weight_decay: 0.0001
+  patience: 3             # early stopping (épocas sem melhorar o F1 de validação)
+  category_loss_weight: 0.5
+  amp: false              # GTX 16xx não tem tensor cores e fp16 pode dar NaN: deixe false
+  num_workers: 0          # no Windows, 0 evita problemas no DataLoader
+  seed: 42

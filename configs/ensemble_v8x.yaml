@@ -1,0 +1,6 @@
+# Ensemble v8x (campus 5x no treino). Média das probabilidades.
+metodo: media_das_probabilidades
+modelos:
+  - artifacts/neural/20261025-194114-v8x-a_dest_s123
+  - artifacts/neural/20261025-195504-v8x-b_oof
+  - artifacts/neural/20261025-200130-v8x-c_w2v_s123

@@ -1,0 +1,44 @@
+# v5 — dataset v5: ódio do treino relido à mão + validação limpa (a melhor época é escolhida pela regra do projeto).
+# Nível 3 — Mini-transformer escrito do zero, tokenizer BPE treinado nos nossos dados.
+# Fluxo: (opcional) pré-treino MLM em texto sem rótulo -> treino de classificação.
+model: transformer
+version: null
+data: configs/data_moderacao_v5.yaml
+version_suffix: v5
+
+tokenizer:
+  vocab_size: 16000
+  min_frequency: 2
+  max_len: 128
+
+params:
+  d_model: 256
+  n_heads: 4
+  n_layers: 4
+  d_ff: 1024
+  dropout: 0.1
+
+pretrain:
+  # Textos usados no pré-treino: os textos de treino + qualquer .txt em data/corpus/
+  # (uma frase por linha). Quanto mais texto em PT-BR, melhor o modelo entende a língua.
+  corpus_dir: data/corpus
+  mask_prob: 0.15
+  epochs: 4               # 830 mil textos: ~20 min/época na GTX 1660
+  batch_size: 64
+  lr: 0.0005
+  output: artifacts/transformer/_pretrained_tweets   # pré-treino nos 760 mil tweets (não apaga o antigo)
+
+train:
+  device: auto
+  epochs: 15
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  patience: 4
+  category_loss_weight: 0.5
+  amp: false
+  num_workers: 0
+  seed: 42
+  # Se existir, carrega os pesos do pré-treino antes de treinar a classificação
+  init_from_pretrained: true

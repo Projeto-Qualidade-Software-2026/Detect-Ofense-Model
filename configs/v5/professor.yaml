@@ -1,0 +1,27 @@
+# Professor para destilação: BERTimbau (neuralmind/bert-base-portuguese-cased, licença MIT) ajustado nos dados v5.
+# NÃO vai para produção: só gera os rótulos suaves que o nosso modelo (feito do zero) aprende a imitar.
+#   pip install transformers
+#   python scripts/professor_bertimbau.py --config configs/v5/professor.yaml
+data: configs/data_moderacao_v5.yaml
+
+professor:
+  model_name: neuralmind/bert-base-portuguese-cased
+  device: auto
+  max_len: 128
+  batch_size: 16          # 16 x 128 tokens cabe nos 6 GB da GTX 1660 em fp32
+  grad_accum: 2           # lote efetivo 32
+  lr: 0.00002
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  epochs: 4
+  patience: 2
+  class_weight: sqrt
+  class_weight_cap: 5
+  amp: false              # treino em fp32 (GTX 16xx + fp16 pode dar NaN)
+  amp_inferencia: true    # na inferência fp16 é seguro e ~2x mais rápido
+  seed: 42
+  output: artifacts/professor/bertimbau_v5
+  soft_dir: data/destilacao
+  tag: v5
+  tweets: data/corpus/tweets_pt.txt
+  max_tweets: 150000      # tweets sem rótulo que o professor rotula para o aluno

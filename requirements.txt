@@ -1,0 +1,19 @@
+# Instale o PyTorch ANTES, escolhendo CPU ou GPU (ver README):
+#   GPU (GTX 1660): pip install torch --index-url https://download.pytorch.org/whl/cu126
+#   Só CPU:         pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy>=1.26
+pandas>=2.1
+pyyaml>=6.0
+scikit-learn>=1.4
+joblib>=1.3
+tokenizers>=0.19
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+matplotlib>=3.7   # gráficos das curvas de treino
+pyarrow>=14       # ler os parquet do HF em scripts/build_moderacao.py
+openpyxl>=3.1     # ler as planilhas de revisão (data/revisao/*.xlsx)
+
+# dev / testes
+pytest>=8
+httpx>=0.27

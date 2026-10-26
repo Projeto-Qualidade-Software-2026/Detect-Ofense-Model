@@ -1,0 +1,31 @@
+# v8x (25/out 19h45, Claude do terminal): = v8 com os 735 exemplos campus REPETIDOS 5x no treino (val/teste iguais). Montado copiando data/moderacao_v8 e duplicando as linhas fonte=campus_regras_v8 do train.csv.
+# Dataset v8 (25/out 19h20): = v7 + exemplos da rede universitária (data/extra/campus_regras_v8.csv: assédio, perseguição, exposição, trote, cota/bolsa, incentivo à autodestruição, ameaça, apologia + contraexemplos).
+#   python scripts/build_moderacao.py --offline --out data/moderacao_v8 --reclassificacao data/reclassificacao --correcoes data/correcoes --val-limpo data/avaliacao/val_limpo.csv --extra data/extra --regra-sensivel --so-revisados --manter-cru NAO_OFENSIVO,SENSIVEL --max-contraexemplos 1500 --max-toxsyn 3000 --balancear 0.5
+format: moderacao
+dir: data/moderacao_v8x
+
+# A ORDEM importa: o índice 0 tem que ser o "limpo".
+labels: [NAO_OFENSIVO, OFENSIVO, DISCURSO_ODIO, SENSIVEL]
+
+# Categorias que o modelo aprende (cabeça multi-rótulo, auxiliar ao rótulo principal).
+# Só entram as que têm exemplos suficientes (>= ~200); as outras ficam só no CSV.
+categories:
+  - insulto
+  - obsceno
+  - racismo
+  - lgbtfobia
+  - misoginia
+  - xenofobia
+  - intolerancia_religiosa
+  - capacitismo
+  - etarismo
+  - gordofobia
+  - aparencia
+  - politico
+  - ideologia
+
+# Nomes diferentes nas fontes para a mesma categoria
+category_aliases:
+  racismo_indigenas: racismo
+  homofobia: lgbtfobia
+  transfobia: lgbtfobia
