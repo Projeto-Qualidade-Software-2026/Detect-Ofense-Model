@@ -42,6 +42,11 @@ def create_app(predictor: Predictor | None = None, settings: dict | None = None)
             app.state.predictor = Predictor(cfg["model"], cfg["version"], cfg["policy"], cfg["device"])
         info = app.state.predictor.info
         log.info("modelo carregado: %s %s", info["name"], info["version"])
+        # Aquece o modelo e as regras: a 1ª análise leva ~5 s (o cliente PHP espera 2 s e liberaria o texto).
+        # Como isto roda antes do servidor aceitar conexões, o healthcheck só fica ok depois do aquecimento.
+        t0 = time.perf_counter()
+        app.state.predictor.analyze(["aquecimento do modelo", "vou te matar", "bom dia, turma"])
+        log.info("modelo aquecido em %.0f ms", (time.perf_counter() - t0) * 1000)
         if not cfg["api_key"]:
             log.warning("DETECT_API_KEY vazio: API SEM autenticação (ok só em desenvolvimento)")
         yield
